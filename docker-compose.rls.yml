@@ -1,0 +1,11 @@
+# docker-compose.rls.yml
+# Override for RLS mode: sets CUBEJS_DEV_MODE=false so Cube validates JWTs
+# and enforces access_policy row-level filters.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.rls.yml up
+
+services:
+  cube:
+    environment:
+      CUBEJS_DEV_MODE: "false"
+      # Use in-memory cache/queue so Cube Store is not required for local RLS testing.
+      CUBEJS_CACHE_AND_QUEUE_DRIVER: memory

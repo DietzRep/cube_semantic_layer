@@ -1,0 +1,40 @@
+# cube/schema/Products.yml
+# Cube semantic schema for the Products cube.
+# Reads from marts.dim_product in DuckDB.
+cubes:
+  - name: Products
+    sql_table: marts.dim_product
+    public: true
+
+    dimensions:
+      - name: product_id
+        sql: product_id
+        type: number
+        primary_key: true
+        public: false
+        description: "Primary key — FK join key to Orders."
+
+      - name: product_name
+        sql: product_name
+        type: string
+        title: "Product Name"
+
+      - name: brand
+        sql: brand
+        type: string
+        title: "Brand"
+
+      - name: product_type
+        sql: product_type
+        type: string
+        title: "Product Type"
+
+      - name: manufacturer
+        sql: manufacturer
+        type: string
+        title: "Manufacturer"
+
+      - name: retail_price
+        sql: retail_price
+        type: number
+        title: "Retail Price"

@@ -1,0 +1,75 @@
+# cube/schema/Dates.yml
+# Cube semantic schema for the Dates dimension cube.
+# Reads from marts.dim_date — a generated date spine (2022-01-01 to 2024-12-31).
+
+cubes:
+  - name: Dates
+    sql_table: marts.dim_date
+    public: true
+
+    dimensions:
+      - name: date_id
+        sql: date_id
+        type: number
+        primary_key: true
+        public: false
+        description: "Surrogate key in YYYYMMDD integer format."
+
+      - name: date
+        sql: date
+        type: time
+        title: "Date"
+
+      - name: year
+        sql: year
+        type: number
+        title: "Year"
+
+      - name: quarter
+        sql: quarter
+        type: number
+        title: "Quarter"
+
+      - name: month
+        sql: month
+        type: number
+        title: "Month"
+
+      - name: month_name
+        sql: month_name
+        type: string
+        title: "Month Name"
+
+      - name: iso_year
+        sql: iso_year
+        type: number
+        title: "ISO Year"
+        description: "ISO week-numbering year. May differ near year boundaries."
+
+      - name: iso_week
+        sql: iso_week
+        type: number
+        title: "ISO Week"
+        description: "ISO week number (1–53)."
+
+      - name: year_week
+        sql: year_week
+        type: string
+        title: "Year / Week"
+        description: "ISO year and week in yyyy/ww format, e.g. 2023/05."
+
+      - name: day_name
+        sql: day_name
+        type: string
+        title: "Day Name"
+
+      - name: is_weekend
+        sql: is_weekend
+        type: boolean
+        title: "Is Weekend"
+
+      - name: season
+        sql: season
+        type: string
+        title: "Season"
+        description: "Winter / Spring / Summer / Autumn."

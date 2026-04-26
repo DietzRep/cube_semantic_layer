@@ -1,0 +1,26 @@
+name: semantic_layer_poc
+version: '1.0.0'
+config-version: 2
+
+profile: semantic_layer_poc
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+target-path: "target"
+log-path: "logs"
+packages-install-path: "dbt_packages"
+
+models:
+  semantic_layer_poc:
+    01_raw:
+      +materialized: view
+      +schema: raw
+    02_base:
+      +materialized: view
+      +schema: base
+    03_core:
+      +materialized: table
+      +schema: core
+    04_marts:
+      +materialized: table
+      +schema: marts

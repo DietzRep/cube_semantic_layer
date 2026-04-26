@@ -1,0 +1,17 @@
+FROM python:3.13-slim
+
+# Install uv
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+
+WORKDIR /app
+
+# Copy dependency manifest and install only chat-service deps
+# uv installs into the system Python (no venv needed inside Docker)
+COPY pyproject.toml ./
+RUN uv pip install --system fastapi "uvicorn[standard]" PyJWT openai httpx
+
+# Copy application code
+COPY scripts/chat_service.py ./scripts/chat_service.py
+
+EXPOSE 8001
+CMD ["uvicorn", "scripts.chat_service:app", "--host", "0.0.0.0", "--port", "8001"]

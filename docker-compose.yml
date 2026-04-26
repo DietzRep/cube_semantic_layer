@@ -1,0 +1,51 @@
+
+services:
+  cube:
+    image: cubejs/cube:latest
+    ports:
+      - "4000:4000"   # REST API + WebSocket
+      - "3000:3000"   # Dev Playground UI
+      - "15432:15432" # SQL API (PostgreSQL wire protocol — for Metabase)
+    volumes:
+      - ./cube:/cube/conf   # exposes cube/schema/ and cube/cube.js to the Cube server
+      - ./data:/data        # exposes the DuckDB file built by `make dbt`
+    environment:
+      CUBEJS_DB_TYPE: duckdb
+      CUBEJS_DB_DUCKDB_DATABASE_PATH: /data/tpch.duckdb
+      CUBEJS_API_SECRET: ${CUBE_API_SECRET:-local-dev-secret}
+      CUBEJS_DEV_MODE: ${CUBEJS_DEV_MODE:-true}
+      CUBEJS_SCHEMA_PATH: schema
+      CUBEJS_PG_SQL_PORT: 15432           # enable SQL API (PostgreSQL wire protocol)
+      CUBEJS_CACHE_AND_QUEUE_DRIVER: memory  # no Cube Store needed for local dev
+      CUBEJS_SQL_USER: cube               # SQL API credentials for Metabase
+      CUBEJS_SQL_PASSWORD: ${CUBE_API_SECRET:-local-dev-secret}
+      CUBEJS_LOG_LEVEL: warn              # use 'trace' temporarily to see generated SQL
+
+  token-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.token
+    ports:
+      - "8000:8000"
+    environment:
+      CUBE_API_SECRET: ${CUBE_API_SECRET:-local-dev-secret}
+
+  chat-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.chat
+    ports:
+      - "8001:8001"
+    environment:
+      OPENAI_API_KEY:    ${OPENAI_API_KEY:-}
+      CUBE_API_SECRET:   ${CUBE_API_SECRET:-local-dev-secret}
+      CUBE_INTERNAL_URL: http://cube:4000
+    depends_on:
+      - cube
+
+  metabase:
+    image: metabase/metabase:latest
+    ports:
+      - "3001:3000"
+    environment:
+      MB_DB_TYPE: h2

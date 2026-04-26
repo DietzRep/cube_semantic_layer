@@ -1,0 +1,170 @@
+# cube/schema/Orders.yml
+# Fact cube for orders — star schema preserved.
+# Customers/Suppliers/Products/Dates remain separate dimension cubes.
+#
+# access_policy:
+#   admin    → all public members, no row filter
+#   supplier → all public members, WHERE supplier_id = {securityContext.supplier_id}
+#
+# NO member_level needed: omitting it grants all public: true members to matched groups.
+# contextToRoles in cube.js maps JWT `role` claim → group name.
+# Layer: semantic layer / Cube.
+
+cubes:
+  - name: Orders
+    sql_table: marts.fct_orders
+    public: true
+
+    joins:
+      - name: Customers
+        relationship: many_to_one
+        sql: "{Orders.customer_id} = {Customers.customer_id}"
+
+      - name: Suppliers
+        relationship: many_to_one
+        sql: "{Orders.supplier_id} = {Suppliers.supplier_id}"
+
+      - name: Products
+        relationship: many_to_one
+        sql: "{Orders.product_id} = {Products.product_id}"
+
+      - name: Dates
+        relationship: many_to_one
+        sql: "{Orders.order_date} = {Dates.date}"
+
+    access_policy:
+      - role: admin
+        # No member_level, no row_level → full access to all public members
+
+      - role: supplier
+        row_level:
+          filters:
+            - member: supplier_id
+              operator: equals
+              values:
+                - "{securityContext.supplier_id}"
+
+      - role: customer
+        row_level:
+          filters:
+            - member: customer_id
+              operator: equals
+              values:
+                - "{securityContext.customer_id}"
+
+    measures:
+      - name: total_revenue
+        type: sum
+        sql: net_revenue
+        title: "Total Revenue"
+        format: currency
+
+      - name: order_count
+        type: count_distinct
+        sql: order_id
+        title: "Order Count"
+
+      - name: avg_order_value
+        type: avg
+        sql: net_revenue
+        title: "Avg Order Value"
+        format: currency
+
+      - name: fulfillment_rate
+        type: avg
+        sql: "CAST(is_on_time AS INTEGER)"
+        title: "Fulfillment Rate"
+        format: percent
+
+      - name: avg_delay_days
+        type: avg
+        sql: delay_days
+        title: "Avg Delay (days)"
+
+      - name: revenue_last_month
+        type: sum
+        sql: net_revenue
+        filters:
+          - sql: "date_trunc('month', {CUBE}.order_date) = date_trunc('month', current_date - INTERVAL 1 MONTH)"
+
+      - name: revenue_prev_month
+        type: sum
+        sql: net_revenue
+        filters:
+          - sql: "date_trunc('month', {CUBE}.order_date) = date_trunc('month', current_date - INTERVAL 2 MONTHS)"
+
+      - name: orders_last_month
+        type: count_distinct
+        sql: order_id
+        filters:
+          - sql: "date_trunc('month', {CUBE}.order_date) = date_trunc('month', current_date - INTERVAL 1 MONTH)"
+
+      - name: orders_prev_month
+        type: count_distinct
+        sql: order_id
+        filters:
+          - sql: "date_trunc('month', {CUBE}.order_date) = date_trunc('month', current_date - INTERVAL 2 MONTHS)"
+
+      - name: delay_last_month
+        type: avg
+        sql: delay_days
+        filters:
+          - sql: "date_trunc('month', {CUBE}.order_date) = date_trunc('month', current_date - INTERVAL 1 MONTH)"
+
+      - name: delay_prev_month
+        type: avg
+        sql: delay_days
+        filters:
+          - sql: "date_trunc('month', {CUBE}.order_date) = date_trunc('month', current_date - INTERVAL 2 MONTHS)"
+
+      - name: revenue_mom_pct
+        type: number
+        sql: "({revenue_last_month} - {revenue_prev_month}) / NULLIF({revenue_prev_month}, 0) * 100"
+        title: "Revenue MoM %"
+        format: percent
+
+      - name: orders_mom_pct
+        type: number
+        sql: "({orders_last_month} - {orders_prev_month}) / NULLIF({orders_prev_month}, 0) * 100"
+        title: "Orders MoM %"
+        format: percent
+
+      - name: delay_mom_pct
+        type: number
+        sql: "({delay_last_month} - {delay_prev_month}) / NULLIF({delay_prev_month}, 0) * 100"
+        title: "Delay MoM %"
+        format: percent
+
+    dimensions:
+      - name: order_id
+        sql: order_id
+        type: number
+        primary_key: true
+        public: false
+
+      - name: customer_id
+        sql: customer_id
+        type: number
+
+      - name: supplier_id
+        sql: supplier_id
+        type: number
+
+      - name: product_id
+        sql: product_id
+        type: number
+
+      - name: order_date
+        sql: order_date
+        type: time
+        title: "Order Date"
+
+      - name: order_status
+        sql: order_status
+        type: string
+        title: "Order Status"
+
+      - name: is_on_time
+        sql: is_on_time
+        type: boolean
+        title: "On Time"

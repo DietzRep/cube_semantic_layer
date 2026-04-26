@@ -1,0 +1,12 @@
+
+semantic_layer_poc:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # Path is relative to the dbt/ directory (where dbt runs from).
+      # ../data/ → repo root's data/ folder → data/tpch.duckdb
+      path: ../data/tpch.duckdb
+      threads: 4
+      extensions:
+        - parquet

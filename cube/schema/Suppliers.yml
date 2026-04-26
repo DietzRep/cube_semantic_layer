@@ -1,0 +1,31 @@
+# cube/schema/Suppliers.yml
+# Cube semantic schema for the Suppliers cube.
+
+cubes:
+  - name: Suppliers
+    sql_table: marts.dim_supplier
+    public: true
+
+    dimensions:
+      - name: supplier_id
+        sql: supplier_id
+        type: number
+        primary_key: true
+        public: true
+        description: "Primary key — FK join key to Orders."
+
+      - name: supplier_name
+        sql: supplier_name
+        type: string
+        title: "Supplier Name"
+
+      - name: nation_name
+        sql: nation_name
+        type: string
+        title: "Nation"
+        description: "Country the supplier is based in."
+
+      - name: account_balance
+        sql: account_balance
+        type: number
+        title: "Account Balance"

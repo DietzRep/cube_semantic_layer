@@ -1,0 +1,59 @@
+# cube/schema/OrdersView.yml
+# Pre-joined view for SQL API consumers (Metabase, direct SQL queries).
+# Exposes Orders measures + joined dimensions from Suppliers, Customers, Products, Dates
+# in a single flat table — no explicit JOINs needed in queries.
+#
+# Usage in Metabase / SQL:
+#   SELECT supplier_name, total_revenue FROM OrdersView GROUP BY 1 ORDER BY 2 DESC
+#
+# The access_policy on the underlying Orders cube still applies via the join_path —
+# RLS is enforced automatically.
+
+views:
+  - name: OrdersView
+    description: "Flat view of orders with all joined dimensions. Use this for SQL queries and Metabase."
+
+    cubes:
+      - join_path: Orders
+        includes:
+          - total_revenue
+          - order_count
+          - avg_order_value
+          - fulfillment_rate
+          - avg_delay_days
+          - revenue_last_month
+          - orders_last_month
+          - delay_last_month
+          - revenue_mom_pct
+          - orders_mom_pct
+          - delay_mom_pct
+          - order_date
+          - order_status
+          - is_on_time
+
+      - join_path: Orders.Suppliers
+        includes:
+          - name: supplier_name
+            alias: supplier_name
+          - name: nation_name
+            alias: supplier_nation
+
+      - join_path: Orders.Customers
+        includes:
+          - name: customer_name
+            alias: customer_name
+          - name: market_segment
+            alias: market_segment
+          - name: nation_name
+            alias: customer_nation
+
+      - join_path: Orders.Products
+        includes:
+          - name: product_name
+            alias: product_name
+          - name: brand
+            alias: brand
+          - name: product_type
+            alias: product_type
+          - name: manufacturer
+            alias: manufacturer

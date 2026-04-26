@@ -1,0 +1,147 @@
+version: 2
+
+models:
+  - name: raw_orders
+    description: "Raw orders data from the TPC-H parquet export. One row per order."
+    columns:
+      - name: o_orderkey
+        description: "Primary key — unique order identifier."
+        data_tests:
+          - not_null
+          - unique
+      - name: o_custkey
+        description: "Foreign key to customer."
+        data_tests:
+          - not_null
+      - name: o_totalprice
+        description: "Total order price before line-item discounts."
+        data_tests:
+          - not_null
+      - name: o_orderdate
+        description: "Date the order was placed."
+        data_tests:
+          - not_null
+      - name: o_orderstatus
+        description: "Order status code (O=open, F=fulfilled, P=partial)."
+        data_tests:
+          - not_null
+
+  - name: raw_customers
+    description: "Raw customer data from the TPC-H parquet export."
+    columns:
+      - name: c_custkey
+        description: "Primary key — unique customer identifier."
+        data_tests:
+          - not_null
+          - unique
+      - name: c_name
+        description: "Customer name."
+        data_tests:
+          - not_null
+      - name: c_nationkey
+        description: "Foreign key to nation."
+        data_tests:
+          - not_null
+      - name: c_mktsegment
+        description: "Market segment the customer belongs to."
+        data_tests:
+          - not_null
+
+  - name: raw_lineitems
+    description: "Raw line item data from the TPC-H parquet export. One row per order line."
+    columns:
+      - name: l_orderkey
+        description: "Foreign key to orders."
+        data_tests:
+          - not_null
+      - name: l_quantity
+        description: "Quantity ordered."
+        data_tests:
+          - not_null
+      - name: l_extendedprice
+        description: "Extended price (quantity × unit price) before discounts."
+        data_tests:
+          - not_null
+      - name: l_discount
+        description: "Discount rate as a decimal (0.00–0.10)."
+        data_tests:
+          - not_null
+      - name: l_tax
+        description: "Tax rate as a decimal."
+        data_tests:
+          - not_null
+
+  - name: raw_nation
+    description: "Raw nation reference data from the TPC-H parquet export."
+    columns:
+      - name: n_nationkey
+        description: "Primary key — unique nation identifier."
+        data_tests:
+          - not_null
+          - unique
+      - name: n_name
+        description: "Nation name."
+        data_tests:
+          - not_null
+
+  - name: raw_supplier
+    description: "Raw supplier data from the TPC-H parquet export."
+    columns:
+      - name: s_suppkey
+        description: "Primary key — unique supplier identifier."
+        data_tests:
+          - not_null
+          - unique
+      - name: s_name
+        description: "Supplier name."
+        data_tests:
+          - not_null
+      - name: s_nationkey
+        description: "Foreign key to nation."
+        data_tests:
+          - not_null
+      - name: s_acctbal
+        description: "Supplier account balance."
+        data_tests:
+          - not_null
+
+  - name: raw_part
+    description: "Raw part/product data from the TPC-H parquet export."
+    columns:
+      - name: p_partkey
+        description: "Primary key — unique part identifier."
+        data_tests:
+          - not_null
+          - unique
+      - name: p_name
+        description: "Part name."
+        data_tests:
+          - not_null
+      - name: p_mfgr
+        description: "Manufacturer."
+        data_tests:
+          - not_null
+      - name: p_brand
+        description: "Brand."
+        data_tests:
+          - not_null
+      - name: p_type
+        description: "Part type/category."
+        data_tests:
+          - not_null
+
+  - name: raw_partsupp
+    description: "Raw part-supplier mapping from the TPC-H parquet export. One row per part per supplier."
+    columns:
+      - name: ps_partkey
+        description: "Foreign key to part."
+        data_tests:
+          - not_null
+      - name: ps_suppkey
+        description: "Foreign key to supplier."
+        data_tests:
+          - not_null
+      - name: ps_supplycost
+        description: "Cost for this supplier to supply this part."
+        data_tests:
+          - not_null

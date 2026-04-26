@@ -1,0 +1,2 @@
+# This directory is reserved for dbt seed CSV files.
+# Currently empty — add CSV files here to load static reference data via `dbt seed`.

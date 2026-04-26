@@ -1,0 +1,37 @@
+# cube/schema/Customers.yml
+# Cube semantic schema for the Customers cube.
+# Reads from marts.dim_customers (pure dimension, no revenue) in DuckDB.
+cubes:
+  - name: Customers
+    sql_table: marts.dim_customers
+
+    dimensions:
+      - name: customer_id
+        sql: customer_id
+        type: number
+        primary_key: true
+        public: true
+        description: "Primary key — FK join key to Orders."
+
+      - name: customer_name
+        sql: customer_name
+        type: string
+        title: "Customer Name"
+
+      - name: market_segment
+        sql: market_segment
+        type: string
+        title: "Market Segment"
+        description: "Enables Revenue per Segment breakdowns."
+
+      - name: nation_name
+        sql: nation_name
+        type: string
+        title: "Nation"
+        description: "Enables Revenue per Nation breakdowns."
+
+    measures:
+      - name: customer_count
+        type: count
+        title: "Customer Count"
+        description: "Total number of distinct customers."

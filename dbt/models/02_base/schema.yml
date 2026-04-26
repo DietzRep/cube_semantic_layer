@@ -1,0 +1,226 @@
+version: 2
+
+models:
+  - name: base_orders
+    description: "Orders with renamed snake_case columns and typed order_date. No joins."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: order_id
+        description: "Primary key (renamed from o_orderkey)."
+        data_type: bigint
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: "Foreign key to customers (renamed from o_custkey)."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: total_price
+        description: "Total order price (renamed from o_totalprice)."
+        data_type: decimal(15,2)
+        data_tests:
+          - not_null
+      - name: order_date
+        description: "Order date cast to DATE (renamed from o_orderdate)."
+        data_type: date
+        data_tests:
+          - not_null
+      - name: order_status
+        description: "Order status code (renamed from o_orderstatus)."
+        data_type: varchar
+        data_tests:
+          - not_null
+
+  - name: base_customers
+    description: "Customers with renamed snake_case columns. No joins."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: customer_id
+        description: "Primary key (renamed from c_custkey)."
+        data_type: bigint
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_name
+        description: "Customer name (renamed from c_name)."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: nation_id
+        description: "Foreign key to nation (renamed from c_nationkey)."
+        data_type: int
+        data_tests:
+          - not_null
+      - name: market_segment
+        description: "Market segment (renamed from c_mktsegment)."
+        data_type: varchar
+        data_tests:
+          - not_null
+
+  - name: base_lineitems
+    description: "Line items with renamed snake_case columns. Includes supplier_id, product_id, and delivery dates for downstream joins. No joins."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: order_id
+        description: "Foreign key to orders (renamed from l_orderkey)."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: supplier_id
+        description: "Foreign key to supplier (renamed from l_suppkey)."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: product_id
+        description: "Foreign key to part (renamed from l_partkey)."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: quantity
+        description: "Quantity ordered (renamed from l_quantity)."
+        data_type: decimal(15,2)
+        data_tests:
+          - not_null
+      - name: extended_price
+        description: "Extended price before discount (renamed from l_extendedprice)."
+        data_type: decimal(15,2)
+        data_tests:
+          - not_null
+      - name: discount
+        description: "Discount rate 0.00–0.10 (renamed from l_discount)."
+        data_type: decimal(15,2)
+        data_tests:
+          - not_null
+      - name: tax
+        description: "Tax rate (renamed from l_tax)."
+        data_type: decimal(15,2)
+        data_tests:
+          - not_null
+      - name: commit_date
+        description: "Committed delivery date (renamed from l_commitdate)."
+        data_type: date
+        data_tests:
+          - not_null
+      - name: receipt_date
+        description: "Actual receipt date (renamed from l_receiptdate)."
+        data_type: date
+        data_tests:
+          - not_null
+
+  - name: base_supplier
+    description: "Suppliers with renamed snake_case columns. No joins."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: supplier_id
+        description: "Primary key (renamed from s_suppkey)."
+        data_type: bigint
+        data_tests:
+          - not_null
+          - unique
+      - name: supplier_name
+        description: "Supplier name (renamed from s_name)."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: nation_id
+        description: "Foreign key to nation (renamed from s_nationkey)."
+        data_type: int
+        data_tests:
+          - not_null
+      - name: account_balance
+        description: "Supplier account balance (renamed from s_acctbal)."
+        data_type: decimal(15,2)
+        data_tests:
+          - not_null
+
+  - name: base_nation
+    description: "Nations with renamed snake_case columns. No joins."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: nation_id
+        description: "Primary key (renamed from n_nationkey)."
+        data_type: int
+        data_tests:
+          - not_null
+          - unique
+      - name: nation_name
+        description: "Nation name (renamed from n_name)."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: region_id
+        description: "Foreign key to region (renamed from n_regionkey)."
+        data_type: int
+        data_tests:
+          - not_null
+
+  - name: base_part
+    description: "Parts/products with renamed snake_case columns. No joins."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: product_id
+        description: "Primary key (renamed from p_partkey)."
+        data_type: bigint
+        data_tests:
+          - not_null
+          - unique
+      - name: product_name
+        description: "Product name (renamed from p_name)."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: manufacturer
+        description: "Manufacturer (renamed from p_mfgr)."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: brand
+        description: "Brand (renamed from p_brand)."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: product_type
+        description: "Product type/category (renamed from p_type)."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: retail_price
+        description: "Retail price (renamed from p_retailprice)."
+        data_type: decimal(15,2)
+        data_tests:
+          - not_null
+
+  - name: base_partsupp
+    description: "Part-supplier cost mapping with renamed snake_case columns. One row per part per supplier."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: product_id
+        description: "Foreign key to part (renamed from ps_partkey)."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: supplier_id
+        description: "Foreign key to supplier (renamed from ps_suppkey)."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: supply_cost
+        description: "Cost for this supplier to supply this part (renamed from ps_supplycost)."
+        data_type: decimal(15,2)
+        data_tests:
+          - not_null

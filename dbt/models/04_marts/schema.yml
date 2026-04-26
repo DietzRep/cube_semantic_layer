@@ -1,0 +1,240 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: >
+      Order + line-item grain fact table. One row per order per line item.
+      supplier_id is the RLS key — Cube filters on this for the supplier portal.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: order_id
+        description: "Order identifier."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: customer_id
+        description: "Foreign key to dim_customers."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: supplier_id
+        description: "Foreign key to dim_supplier. RLS key for Cube security context."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: product_id
+        description: "Foreign key to dim_product."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: order_date
+        description: "Date the order was placed."
+        data_type: date
+        data_tests:
+          - not_null
+      - name: order_month
+        description: "Order date truncated to the first of the month."
+        data_type: date
+        data_tests:
+          - not_null
+      - name: order_status
+        description: "Order status code (O, F, P)."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: net_revenue
+        description: "Revenue after discount: extended_price * (1 - discount)."
+        data_type: decimal(18,4)
+        data_tests:
+          - not_null
+      - name: gross_revenue
+        description: "Revenue before discount: extended_price."
+        data_type: decimal(15,2)
+        data_tests:
+          - not_null
+      - name: is_on_time
+        description: "True if receipt_date <= commit_date."
+        data_type: boolean
+        data_tests:
+          - not_null
+      - name: delay_days
+        description: "Days late beyond commit date (0 if on time)."
+        data_type: bigint
+        data_tests:
+          - not_null
+
+  - name: dim_supplier
+    description: >
+      Supplier dimension table. One row per supplier with nation enrichment.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: supplier_id
+        description: "Primary key."
+        data_type: bigint
+        data_tests:
+          - not_null
+          - unique
+      - name: supplier_name
+        description: "Supplier name."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: account_balance
+        description: "Supplier account balance."
+        data_type: decimal(15,2)
+        data_tests:
+          - not_null
+      - name: nation_name
+        description: "Nation the supplier is based in."
+        data_type: varchar
+        data_tests:
+          - not_null
+
+  - name: dim_product
+    description: >
+      Product dimension table. One row per product.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: product_id
+        description: "Primary key."
+        data_type: bigint
+        data_tests:
+          - not_null
+          - unique
+      - name: product_name
+        description: "Product name."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: manufacturer
+        description: "Manufacturer."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: brand
+        description: "Brand."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: product_type
+        description: "Product type/category."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: retail_price
+        description: "Retail price."
+        data_type: decimal(15,2)
+        data_tests:
+          - not_null
+
+  - name: dim_date
+    description: >
+      Date dimension covering 2022-01-01 to 2024-12-31. Generated via
+      generate_series. Includes ISO year/week (year_week) for yyyy/ww queries.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: date_id
+        description: "Surrogate key in YYYYMMDD integer format."
+        data_type: integer
+        data_tests:
+          - not_null
+          - unique
+      - name: date
+        description: "Calendar date."
+        data_type: date
+        data_tests:
+          - not_null
+          - unique
+      - name: year
+        description: "Calendar year (e.g. 2023)."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: quarter
+        description: "Quarter of year (1–4)."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: month
+        description: "Month number (1–12)."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: month_name
+        description: "Full month name (e.g. January)."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: iso_year
+        description: "ISO week-numbering year. May differ from calendar year near year boundaries."
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: iso_week
+        description: "ISO week number (01–53)."
+        data_type: integer
+        data_tests:
+          - not_null
+      - name: year_week
+        description: "ISO year/week string, e.g. 2023/05. Use for yyyy/ww time queries."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: day_of_week
+        description: "Day of week (0=Sunday … 6=Saturday)."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: day_name
+        description: "Full day name (e.g. Monday)."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: is_weekend
+        description: "True if Saturday or Sunday."
+        data_type: boolean
+        data_tests:
+          - not_null
+      - name: season
+        description: "Season: Winter / Spring / Summer / Autumn."
+        data_type: varchar
+        data_tests:
+          - not_null
+
+  - name: dim_customers
+    description: >
+      Customer dimension table. One row per customer with nation and market segment.
+      No revenue columns — revenue is aggregated by Cube via its join to fct_orders.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: customer_id
+        description: "Primary key."
+        data_type: bigint
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_name
+        description: "Customer name."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: nation_name
+        description: "Nation the customer belongs to."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: market_segment
+        description: "Market segment."
+        data_type: varchar
+        data_tests:
+          - not_null

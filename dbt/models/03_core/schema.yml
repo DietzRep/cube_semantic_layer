@@ -1,0 +1,118 @@
+version: 2
+
+models:
+  - name: core_orders
+    description: >
+      Orders enriched with line-item revenue, margin, and delivery metrics.
+      Joins base_orders + base_lineitems + base_partsupp.
+      Granularity: one row per order line item. No aggregations.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: order_id
+        description: "Order identifier (FK to base_orders)."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: customer_id
+        description: "Customer identifier (FK to base_customers)."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: supplier_id
+        description: "Supplier identifier from the line item (FK to base_supplier)."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: product_id
+        description: "Product identifier from the line item (FK to base_part)."
+        data_type: bigint
+        data_tests:
+          - not_null
+      - name: order_date
+        description: "Date the order was placed."
+        data_type: date
+        data_tests:
+          - not_null
+      - name: order_month
+        description: "Order date truncated to the first of the month."
+        data_type: date
+        data_tests:
+          - not_null
+      - name: order_status
+        description: "Order status code."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: commit_date
+        description: "Committed delivery date."
+        data_type: date
+        data_tests:
+          - not_null
+      - name: receipt_date
+        description: "Actual receipt date."
+        data_type: date
+        data_tests:
+          - not_null
+      - name: net_revenue
+        description: "Revenue after discount: extended_price * (1 - discount)."
+        data_type: decimal(18,4)
+        data_tests:
+          - not_null
+      - name: gross_revenue
+        description: "Revenue before discount: extended_price."
+        data_type: decimal(15,2)
+        data_tests:
+          - not_null
+      - name: supply_cost
+        description: "Supplier's cost per unit for this product."
+        data_type: decimal(15,2)
+        data_tests:
+          - not_null
+      - name: gross_margin
+        description: "net_revenue minus supply_cost * quantity."
+        data_type: decimal(18,4)
+        data_tests:
+          - not_null
+      - name: margin_pct
+        description: "gross_margin / net_revenue. Null-safe division."
+        data_type: double
+      - name: is_on_time
+        description: "True if receipt_date <= commit_date."
+        data_type: boolean
+        data_tests:
+          - not_null
+      - name: delay_days
+        description: "Days late: max(0, datediff(commit_date, receipt_date))."
+        data_type: bigint
+        data_tests:
+          - not_null
+
+  - name: core_customers
+    description: "Customer dimension enriched with nation name via join to raw_nation."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: customer_id
+        description: "Primary key."
+        data_type: bigint
+        data_tests:
+          - not_null
+          - unique
+      - name: customer_name
+        description: "Customer name."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: nation_name
+        description: "Nation name from the raw_nation reference table."
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: market_segment
+        description: "Market segment the customer belongs to."
+        data_type: varchar
+        data_tests:
+          - not_null
